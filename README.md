@@ -3,7 +3,7 @@
 .NET implementation of the [VMC protocol](https://protocol.vmc.info/english) (Virtual Motion Capture, protocol
 3.1) over OSC: drive or read VSeeFace, VNyan, Warudo, VMC and any other VMC performer or marionette. Every
 message the protocol defines is a typed record, generated from `spec/vmc-protocol.txt`. Native AOT
-compatible, `net10.0` and `net11.0`.
+compatible, `net11.0` and `net10.0`.
 
 ## Install
 
