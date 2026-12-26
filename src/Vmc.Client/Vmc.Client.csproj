@@ -3,27 +3,32 @@
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
     <IsAotCompatible>true</IsAotCompatible>
-    <IsTrimmable>true</IsTrimmable>
     <PackageId>Vmc.Client</PackageId>
     <Title>Vmc.Client</Title>
-    <Description>.NET implementation of the VMC (Virtual Motion Capture) protocol over OSC: every message of protocol 3.1 as a typed record, generated from the protocol table, with an OSC codec and UDP sender and receiver. Native AOT compatible.</Description>
-    <PackageTags>vmc;vmcprotocol;osc;vtuber;vrm;vseeface;motion-capture</PackageTags>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <Description>The VMC (Virtual Motion Capture) protocol for .NET: every message of protocol 3.1 as a typed record, with sender and receiver, for VSeeFace, VNyan, Warudo, Virtual Motion Capture and every other performer or marionette. Native AOT compatible.</Description>
   </PropertyGroup>
 
   <ItemGroup>
-    <AdditionalFiles Include="..\..\spec\vmc-protocol.txt" />
+    <AdditionalFiles Include="../../spec/vmc-protocol.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="OpenSoundControl.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <PackageReference Include="OpenSoundControl.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference
-      Include="..\Vmc.Client.Generators\Vmc.Client.Generators.csproj"
+      Include="../Vmc.Client.Generators/Vmc.Client.Generators.csproj"
       OutputItemType="Analyzer"
       ReferenceOutputAssembly="false"
       PrivateAssets="all"
     />
-    <PackageReference Include="OpenSoundControl.Core" />
-    <Using Include="OpenSoundControl.Core" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
-    <PackageReference Include="MinVer" PrivateAssets="all" />
-    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
   </ItemGroup>
 </Project>

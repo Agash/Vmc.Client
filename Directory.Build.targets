@@ -10,4 +10,48 @@
       Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))"
       >11.0.1</DotNetPackageVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+  <!-- Runs after individual .csproj files, so $(IsPackable) is already set. -->
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None
+      Include="$(MSBuildThisFileDirectory)README.md"
+      Pack="true"
+      PackagePath="/"
+      Link="README.md"
+      Visible="false"
+    />
+    <None
+      Include="$(MSBuildThisFileDirectory)LICENSE.txt"
+      Pack="true"
+      PackagePath=""
+      Visible="false"
+    />
+  </ItemGroup>
+
+  <!-- OpenSoundControl.Core builds from a sibling checkout when one sits next to this repository, so a change to it is
+       tried here before it is released; elsewhere the published package is used. Set
+       UseLocalOpenSoundControl=false to build against the package. -->
+  <PropertyGroup>
+    <OpenSoundControlProject>$(MSBuildThisFileDirectory)../OpenSoundControl.Core/src/OpenSoundControl.Core/OpenSoundControl.Core.csproj</OpenSoundControlProject>
+    <UseLocalOpenSoundControl
+      Condition="'$(UseLocalOpenSoundControl)' == '' and Exists('$(OpenSoundControlProject)')"
+      >true</UseLocalOpenSoundControl>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalOpenSoundControl)' == 'true'">
+    <ProjectReference
+      Include="$(OpenSoundControlProject)"
+      Condition="'@(PackageReference->WithMetadataValue('Identity', 'OpenSoundControl.Core'))' != ''"
+    />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalOpenSoundControl)' == 'true'">
+    <PackageReference Remove="OpenSoundControl.Core" />
+  </ItemGroup>
+
+  <!-- What the compiler and the JSON source generator write differs between the frameworks: .NET 11 needs no async
+       state machines, and each generator names its own version. Neither is part of the API. -->
+  <ItemGroup>
+    <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)PackageValidation.ExcludedAttributes.txt" />
+  </ItemGroup>
 </Project>

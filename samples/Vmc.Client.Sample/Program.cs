@@ -1,10 +1,8 @@
-using OpenSoundControl.Core;
+using System.Globalization;
 using Vmc.Client;
 
-// Two modes:
-//   Vmc.Client.Sample listen [port]            prints what a performer sends (marionette side, default 39539)
-//   Vmc.Client.Sample blink [host] [port]      makes a VMC performer blink (default 127.0.0.1:39540)
-string mode = args.Length > 0 ? args[0] : "listen";
+// Vmc.Client.Sample listen [port]          prints what a performer sends to a marionette
+// Vmc.Client.Sample blink [host] [port]    makes the avatar of a performer blink
 using CancellationTokenSource stop = new();
 Console.CancelKeyPress += (_, e) =>
 {
@@ -12,35 +10,46 @@ Console.CancelKeyPress += (_, e) =>
     stop.Cancel();
 };
 
-if (mode == "blink")
+try
 {
-    using VmcSender sender = new(
-        args.Length > 1 ? args[1] : "127.0.0.1",
-        args.Length > 2
-            ? int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture)
-            : VmcMessages.PerformerPort
+    await (
+        args is ["blink", .. string[] target]
+            ? BlinkAsync(target.ElementAtOrDefault(0), PortOf(target.ElementAtOrDefault(1)))
+            : ListenAsync(PortOf(args.ElementAtOrDefault(1)))
     );
-    foreach (float value in new[] { 1f, 0f })
+}
+catch (OperationCanceledException)
+{
+    // Ctrl+C ends the sample.
+}
+
+async Task BlinkAsync(string? host, int? port)
+{
+    using VmcSender performer = new(host ?? "127.0.0.1", port ?? VmcPorts.Performer);
+    foreach (float value in (float[])[1, 0])
     {
-        await sender.SendFrameAsync(
-            [new BlendShapeValue("Blink", value), new BlendShapeApply()],
+        await performer.SendFrameAsync(
+            [new BlendShapeValue(VrmBlendShapes.Blink, value), new BlendShapeApply()],
             stop.Token
         );
-        await Task.Delay(150, stop.Token);
+        await Task.Delay(TimeSpan.FromMilliseconds(150), TimeProvider.System, stop.Token);
     }
-
-    return 0;
 }
 
-using VmcReceiver receiver = new(
-    args.Length > 1
-        ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture)
-        : VmcMessages.MarionettePort
-);
-Console.WriteLine($"listening on {receiver.Port}; Ctrl+C stops");
-await foreach (IVmcMessage message in receiver.ReadAllAsync(stop.Token))
+async Task ListenAsync(int? port)
 {
-    Console.WriteLine(message);
+    using VmcReceiver marionette = new(port ?? VmcPorts.Marionette);
+    Console.WriteLine(
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"Listening on {marionette.Port}. Ctrl+C stops."
+        )
+    );
+    await foreach (VmcMessage message in marionette.ReadAllAsync(stop.Token))
+    {
+        Console.WriteLine(message);
+    }
 }
 
-return 0;
+static int? PortOf(string? text) =>
+    int.TryParse(text, CultureInfo.InvariantCulture, out int port) ? port : null;

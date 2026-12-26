@@ -4,4 +4,4 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
-VMCGEN001 | Vmc.Client.Generators | Error | Unreadable line in vmc-protocol.txt
+VMCGEN001 | Vmc.Client.Generators | Error | Unreadable line in the protocol table
